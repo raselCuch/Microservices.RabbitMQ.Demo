@@ -1,11 +1,25 @@
 using Microsoft.EntityFrameworkCore;
 using FluentValidation;
+using MassTransit;
+
 using OrdersService.Api.Orders.Validators;
 using OrdersService.Api.Data;
 using OrdersService.Api.Orders.Endpoints;
 using OrdersService.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddMassTransit(x =>
+{
+    x.UsingRabbitMq((context, cfg) =>
+    {
+        cfg.Host("localhost", "/", h =>
+        {
+            h.Username("guest");
+            h.Password("guest");
+        });
+    });
+});
 
 builder.Services.AddScoped<OrdersDomainService>();
 
