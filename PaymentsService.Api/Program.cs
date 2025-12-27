@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using MassTransit;
 
+using PaymentsService.Api.Consumers;
 using PaymentsService.Api.Data;
 using PaymentsService.Api.Endpoints;
 using PaymentsService.Api.Services;
@@ -14,10 +16,27 @@ builder.Services.AddDbContext<PaymentsDbContext>(options =>
 
 // Services
 builder.Services.AddScoped<PaymentService>();
+builder.Services.AddScoped<PaymentProcessor>();
 
 // Swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+builder.Services.AddMassTransit(x =>
+{
+    x.AddConsumer<StockReservedConsumer>();
+
+    x.UsingRabbitMq((context, cfg) =>
+    {
+        cfg.Host("localhost", "/", h =>
+        {
+            h.Username("guest");
+            h.Password("guest");
+        });
+
+        cfg.ConfigureEndpoints(context);
+    });
+});
 
 var app = builder.Build();
 

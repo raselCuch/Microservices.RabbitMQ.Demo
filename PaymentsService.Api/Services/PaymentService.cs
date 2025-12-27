@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+
 using PaymentsService.Api.Data;
 using PaymentsService.Api.DTOs;
+using PaymentsService.Api.Entities;
 
 namespace PaymentsService.Api.Services;
 
@@ -39,5 +41,28 @@ public class PaymentService
                 p.CreatedAt
             ))
             .FirstOrDefaultAsync();
+    }
+
+    public async Task<Payment> CreatePendingAsync(Guid orderId, decimal amount)
+    {
+        var payment = new Payment
+        {
+            Id = Guid.NewGuid(),
+            OrderId = orderId,
+            Amount = amount,
+            Status = "Pending",
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _db.Payments.Add(payment);
+        await _db.SaveChangesAsync();
+
+        return payment;
+    }
+
+    public async Task UpdateStatusAsync(Payment payment, string status)
+    {
+        payment.Status = status;
+        await _db.SaveChangesAsync();
     }
 }
