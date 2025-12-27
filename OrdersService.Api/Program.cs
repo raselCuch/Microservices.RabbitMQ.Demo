@@ -3,14 +3,19 @@ using FluentValidation;
 using MassTransit;
 
 using OrdersService.Api.Orders.Validators;
-using OrdersService.Api.Data;
 using OrdersService.Api.Orders.Endpoints;
+using OrdersService.Api.Data;
 using OrdersService.Api.Services;
+using OrdersService.Api.Consumers;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddMassTransit(x =>
 {
+    x.AddConsumer<StockRejectedConsumer>();
+    x.AddConsumer<PaymentCompletedConsumer>();
+    x.AddConsumer<PaymentFailedConsumer>();
+
     x.UsingRabbitMq((context, cfg) =>
     {
         cfg.Host("localhost", "/", h =>
@@ -18,8 +23,11 @@ builder.Services.AddMassTransit(x =>
             h.Username("guest");
             h.Password("guest");
         });
+
+        cfg.ConfigureEndpoints(context);
     });
 });
+
 
 builder.Services.AddScoped<OrdersDomainService>();
 

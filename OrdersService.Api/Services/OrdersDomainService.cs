@@ -51,4 +51,26 @@ public class OrdersDomainService
     {
         return await _db.Orders.FindAsync(id);
     }
+
+    // public async Task<Order?> GetByIdAsync(Guid orderId)
+    // {
+    //     return await _db.Orders.FirstOrDefaultAsync(o => o.Id == orderId);
+    // }
+
+    public async Task CompleteAsync(Order order)
+    {
+        order.Status = "Completed";
+        order.UpdatedAt = DateTime.UtcNow;
+
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task CancelAsync(Order order, string reason)
+    {
+        order.Status = "Cancelled";
+        order.UpdatedAt = DateTime.UtcNow;
+
+        // (opcional) aquí podrías guardar el reason en el futuro
+        await _db.SaveChangesAsync();
+    }
 }
